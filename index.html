@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arves julekalender</title>
+<meta name="description" content="Matematikk 1T – én matteluke om dagen fram mot tentamen og jul.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<style>
+  :root{
+    --night:#0b1633; --night2:#16295a;
+    --red:#c1272d; --red2:#8e1b21;
+    --green:#1e6b45; --green2:#134a2f;
+    --gold:#f2c14e; --gold2:#c98f1e;
+    --snow:#f7f9ff; --ink:#1b1b2f; --paper:#fffdf7;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  html{background:#070d22}
+  body{
+    min-height:100vh;
+    font-family:"Nunito",system-ui,sans-serif;
+    color:var(--snow);
+    background:radial-gradient(ellipse at 50% -10%, #23407c 0%, #0f1f45 45%, #070d22 100%) fixed;
+    overflow-x:hidden;
+  }
+  /* rutepapir i bakgrunnen */
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+    background-image:
+      linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);
+    background-size:28px 28px;
+  }
+  #snow{position:fixed;inset:0;pointer-events:none;z-index:5}
+  #confetti{position:fixed;inset:0;pointer-events:none;z-index:200}
+  .page{position:relative;z-index:2}
+
+  /* ---------- lysslynge ---------- */
+  .garland{position:relative;height:64px;margin-bottom:-8px}
+  .garland svg{position:absolute;inset:0;width:100%;height:100%}
+  .bulb{position:absolute;width:13px;height:19px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;
+    transform:translate(-50%,0);animation:blink 2.4s infinite ease-in-out}
+  .bulb::before{content:"";position:absolute;top:-5px;left:3px;width:7px;height:6px;border-radius:2px;background:#3b4a63}
+  @keyframes blink{0%,100%{opacity:1;filter:drop-shadow(0 0 7px currentColor)}50%{opacity:.45;filter:none}}
+
+  /* ---------- toppseksjon ---------- */
+  .hero{max-width:1120px;margin:0 auto;padding:10px 22px 6px;display:grid;
+    grid-template-columns:1fr auto;gap:26px;align-items:center}
+  .kicker{margin:0;text-transform:uppercase;letter-spacing:.18em;font-size:.8rem;font-weight:800;color:#9fb6e8}
+  h1{
+    font-family:"Mountains of Christmas","Georgia",serif;font-weight:700;
+    font-size:clamp(2.8rem,8vw,5.6rem);line-height:1;margin:.15em 0 .2em;
+    background:linear-gradient(180deg,#fff7d9 0%,#f6d27a 45%,#d9982a 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 3px 14px rgba(242,193,78,.35));
+  }
+  h1 .tree-emoji{-webkit-text-fill-color:initial;font-size:.7em;vertical-align:.08em}
+  .sub{font-size:1.12rem;max-width:560px;line-height:1.55;color:#dbe5ff;margin:0 0 16px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);
+    padding:7px 13px;border-radius:999px;font-weight:700;font-size:.92rem;backdrop-filter:blur(4px)}
+  .chip.preview{background:rgba(242,193,78,.18);border-color:rgba(242,193,78,.5);color:#ffe7a8}
+  .chip button{all:unset;cursor:pointer;text-decoration:underline;margin-left:6px}
+
+  .tree{margin:0;text-align:center}
+  .tree svg{width:250px;height:auto;display:block;margin:0 auto}
+  .tree figcaption{font-size:.8rem;color:#9fb6e8;margin-top:2px}
+  .orn text{font-family:"Nunito",sans-serif;font-weight:800;font-size:11px;text-anchor:middle;dominant-baseline:central}
+  .orn.odd circle{fill:url(#goldBall)}
+  .orn.odd text{fill:#5a3a00}
+  .orn.even circle{fill:#2f7d51;stroke:#5fb27f;stroke-width:1}
+  .orn.even text{fill:#d9f2e3}
+  .orn.odd{animation:twinkle 3s infinite ease-in-out}
+  @keyframes twinkle{0%,100%{opacity:1}50%{opacity:.7}}
+  .star{animation:starglow 2.2s infinite ease-in-out;transform-origin:140px 30px}
+  @keyframes starglow{0%,100%{filter:drop-shadow(0 0 4px #ffd65c)}50%{filter:drop-shadow(0 0 14px #ffd65c)}}
+
+  /* ---------- kalender ---------- */
+  main{max-width:1120px;margin:0 auto;padding:18px 22px 10px}
+  .board{
+    background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));
+    border:2px solid rgba(242,193,78,.35);border-radius:26px;padding:20px;
+    box-shadow:0 20px 60px rgba(0,0,0,.35), inset 0 0 0 6px rgba(255,255,255,.03);
+  }
+  .calendar{display:grid;grid-template-columns:repeat(6,1fr);gap:16px}
+  .slot{position:relative;aspect-ratio:1/1.12;perspective:900px;cursor:pointer}
+  .inside{
+    position:absolute;inset:0;border-radius:14px;
+    background:radial-gradient(circle at 50% 38%,#fff8e3 0%,#f1dcae 70%,#e2c48a 100%);
+    box-shadow:inset 0 5px 16px rgba(0,0,0,.4);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--ink);
+  }
+  .inside-icon{font-size:clamp(1.6rem,3.6vw,2.4rem);line-height:1}
+  .inside-label{font-weight:800;font-size:.78rem;margin-top:6px;color:#7a5a2a}
+  .door{
+    all:unset;position:absolute;inset:0;border-radius:14px;cursor:pointer;
+    transform-origin:left center;transition:transform .75s cubic-bezier(.3,1.25,.5,1);
+    display:flex;align-items:center;justify-content:center;color:#fff;
+    font-family:"Mountains of Christmas","Georgia",serif;font-weight:700;
+    box-shadow:0 5px 0 rgba(0,0,0,.25),0 10px 22px rgba(0,0,0,.35);
+    backface-visibility:hidden;
+  }
+  .door:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+  .door::before{content:"";position:absolute;inset:7px;border:2px dashed rgba(255,255,255,.33);border-radius:10px;pointer-events:none}
+  .door::after{ /* snø på toppen */
+    content:"";position:absolute;top:-7px;left:7%;right:7%;height:15px;background:#fff;
+    border-radius:12px 12px 16px 16px;box-shadow:0 2px 3px rgba(0,0,0,.2), inset 0 -3px 4px rgba(170,195,235,.6);
+  }
+  .door .num{font-size:clamp(1.9rem,4.4vw,3rem);text-shadow:0 3px 0 rgba(0,0,0,.25),0 0 14px rgba(255,255,255,.25)}
+  .door .sym{position:absolute;bottom:9px;right:12px;font-family:"Georgia",serif;font-size:.95rem;opacity:.5;font-weight:400}
+  .door .knob{position:absolute;right:13px;top:50%;width:8px;height:8px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3c2,#c98f1e);box-shadow:0 1px 2px rgba(0,0,0,.4)}
+  .door .lock{position:absolute;top:13px;right:11px;font-size:.8rem;opacity:.8;display:none}
+  .slot.locked .lock{display:block}
+  .slot.locked .door{filter:saturate(.7) brightness(.82)}
+
+  .v0 .door{background:radial-gradient(circle at 20% 20%,rgba(255,255,255,.16) 2px,transparent 3px) 0 0/18px 18px,linear-gradient(145deg,#d93b40,#991b21)}
+  .v1 .door{background:repeating-linear-gradient(45deg,rgba(255,255,255,.07) 0 6px,transparent 6px 14px),linear-gradient(145deg,#2e8d5c,#145033)}
+  .v2 .door{background:linear-gradient(rgba(255,255,255,.1) 1px,transparent 1px) 0 0/13px 13px,linear-gradient(90deg,rgba(255,255,255,.1) 1px,transparent 1px) 0 0/13px 13px,linear-gradient(145deg,#2f5ea8,#17336c)}
+  .v3 .door{background:radial-gradient(circle at 70% 30%,rgba(255,255,255,.14) 1.5px,transparent 2.5px) 0 0/14px 14px,linear-gradient(145deg,#8c2f55,#561634)}
+  .v4 .door{background:repeating-linear-gradient(-45deg,rgba(255,255,255,.09) 0 5px,transparent 5px 12px),linear-gradient(145deg,#1f7e83,#0f4a50)}
+  .slot.big .door{background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.35) 2px,transparent 3px) 0 0/16px 16px,linear-gradient(145deg,#f7d778,#d1921f);color:#6b2a00}
+  .slot.big .door .num{text-shadow:0 2px 0 rgba(255,255,255,.5)}
+  .slot.big .door::before{border-color:rgba(120,50,0,.35)}
+
+  .slot:not(.open):not(.locked):hover .door{transform:rotateY(-14deg)}
+  .slot.open .door{transform:rotateY(-108deg)}
+  .slot.open{z-index:1}
+  .slot.today:not(.open) .door{animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 5px 0 rgba(0,0,0,.25),0 0 0 0 rgba(242,193,78,.7)}50%{box-shadow:0 5px 0 rgba(0,0,0,.25),0 0 0 9px rgba(242,193,78,0)}}
+  .wiggle .door{animation:wiggle .5s}
+  @keyframes wiggle{0%,100%{transform:rotate(0)}20%{transform:rotate(-4deg)}40%{transform:rotate(4deg)}60%{transform:rotate(-3deg)}80%{transform:rotate(2deg)}}
+
+  .legend{text-align:center;color:#9fb6e8;font-size:.9rem;margin:14px 0 0}
+
+  /* ---------- bunn ---------- */
+  footer{position:relative;margin-top:24px;text-align:center}
+  footer svg{display:block;width:100%;height:120px}
+  .foot-text{position:absolute;left:0;right:0;bottom:22px;color:#203a6b;font-weight:800;font-size:1rem;padding:0 14px}
+
+  /* ---------- oppgavekort ---------- */
+  .overlay{position:fixed;inset:0;z-index:50;background:rgba(5,10,25,.72);backdrop-filter:blur(5px);
+    display:none;align-items:center;justify-content:center;padding:14px}
+  .overlay.show{display:flex}
+  .card{background:var(--paper);color:var(--ink);width:min(680px,100%);max-height:94vh;overflow:auto;
+    border-radius:22px;box-shadow:0 30px 80px rgba(0,0,0,.5);animation:pop .35s cubic-bezier(.3,1.4,.5,1)}
+  @keyframes pop{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+  .card.cheer{animation:cheer .6s}
+  @keyframes cheer{0%{transform:scale(1)}30%{transform:scale(1.03) rotate(-.6deg)}60%{transform:scale(.99) rotate(.5deg)}100%{transform:scale(1)}}
+  .card-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:14px;
+    background:linear-gradient(135deg,#c8303a,#8e1b21);color:#fff;padding:16px 20px 14px}
+  .card-head h2{font-family:"Mountains of Christmas","Georgia",serif;font-size:2.2rem;margin:0;line-height:1}
+  .m-tema{font-size:.8rem;text-transform:uppercase;letter-spacing:.12em;font-weight:800;opacity:.9}
+  .m-niva{margin-left:auto;background:rgba(255,255,255,.17);padding:5px 11px;border-radius:999px;font-weight:800;font-size:.85rem;white-space:nowrap}
+  .close{all:unset;cursor:pointer;font-size:1.9rem;line-height:1;width:38px;height:38px;text-align:center;border-radius:50%}
+  .close:hover,.close:focus-visible{background:rgba(255,255,255,.18)}
+  .stripe{height:9px;background:repeating-linear-gradient(45deg,#fff 0 9px,#c8303a 9px 18px)}
+  .card-body{padding:20px 24px 26px}
+  .q{font-size:1.1rem;line-height:1.65}
+  .q .katex-display{margin:.7em 0;font-size:1.12em}
+  .done-note{background:#fff6d6;border:1px solid #f2c14e;color:#6b4c00;padding:8px 12px;border-radius:10px;font-weight:700;margin-bottom:12px;font-size:.92rem}
+  pre.code{background:#13203d;color:#e9f1ff;padding:14px 16px;border-radius:12px;font-family:"JetBrains Mono",ui-monospace,monospace;
+    font-size:.95rem;line-height:1.55;overflow-x:auto;border-left:5px solid #2e8d5c;margin:10px 0 4px}
+  pre.code .kw{color:#ff8fa3;font-weight:600} pre.code .fn{color:#8ecae6} pre.code .nm{color:#ffd166}
+  code{font-family:"JetBrains Mono",ui-monospace,monospace;background:#f1ece0;padding:1px 5px;border-radius:5px;font-size:.92em}
+
+  .ans{margin-top:18px}
+  .ans label{display:block;font-weight:800;margin-bottom:6px}
+  .ans-row{display:flex;gap:10px;align-items:center}
+  .lhs{font-family:"KaTeX_Main","Times New Roman",serif;font-style:italic;font-size:1.25rem;white-space:nowrap}
+  .ans input{flex:1;min-width:0;font:inherit;font-size:1.12rem;padding:12px 14px;border:2px solid #d9d0bb;border-radius:12px;background:#fff;color:var(--ink)}
+  .ans input:focus{outline:none;border-color:#2e8d5c;box-shadow:0 0 0 4px rgba(46,141,92,.15)}
+  .btn{all:unset;cursor:pointer;background:linear-gradient(180deg,#2e8d5c,#1e6b45);color:#fff;padding:12px 18px;border-radius:12px;
+    font-weight:800;box-shadow:0 3px 0 #134a2f;white-space:nowrap;text-align:center}
+  .btn:hover{filter:brightness(1.08)} .btn:active{transform:translateY(2px);box-shadow:0 1px 0 #134a2f}
+  .btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+  .keys{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+  .key{all:unset;cursor:pointer;background:#efe8d8;border:1px solid #ddd2ba;padding:5px 11px;border-radius:8px;font-weight:700;font-family:"JetBrains Mono",monospace;font-size:.9rem}
+  .key:hover{background:#e6dcc5}
+  .preview{min-height:1.7em;margin-top:8px;color:#444;font-size:.98rem}
+  .preview .lbl{color:#8a8070;font-size:.85rem;margin-right:6px}
+  .help{font-size:.84rem;color:#6d6a78;margin-top:4px;line-height:1.45}
+  .choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-top:16px}
+  .choice{all:unset;cursor:pointer;text-align:center;background:#fff;border:2px solid #d9d0bb;border-radius:14px;padding:14px 10px;font-size:1.25rem;font-weight:700}
+  .choice small{display:block;font-size:.75rem;color:#777;font-weight:600;margin-top:3px}
+  .choice:hover{border-color:#2e8d5c} .choice:focus-visible{outline:3px solid var(--gold)}
+  .choice.picked-ok{background:#e6f6ec;border-color:#52b788} .choice.picked-bad{background:#fff1e6;border-color:#f4a261}
+
+  .hint-wrap{margin-top:14px}
+  .linkbtn{all:unset;cursor:pointer;color:#a3262d;font-weight:800;font-size:.95rem;border-bottom:2px dotted #a3262d}
+  .hint{margin-top:8px;background:#f2f7ff;border-left:4px solid #4c7bd9;padding:10px 14px;border-radius:0 10px 10px 0;line-height:1.55}
+
+  .fb{margin-top:16px;padding:14px 16px;border-radius:14px;font-weight:700;line-height:1.5;animation:pop .3s}
+  .fb.ok{background:#e6f6ec;color:#145a32;border:2px solid #52b788;font-size:1.1rem}
+  .fb.bad{background:#fff1e6;color:#8a3b12;border:2px solid #f4a261}
+  .fb.partial,.fb.error{background:#fff8db;color:#6e5200;border:2px solid #f2c14e}
+  .fb .trap{margin-top:8px;font-weight:600}
+  .fasit{margin-top:18px;border-top:2px dashed #e0d6bd;padding-top:14px;animation:pop .3s}
+  .fasit h3{margin:0 0 6px;font-size:1.05rem;color:#8e1b21}
+  .fasit .svar{font-size:1.15rem;margin-bottom:12px}
+  .fasit .los{line-height:1.65;background:#faf6ea;border-radius:12px;padding:6px 14px;overflow-x:auto}
+  .fasit .los ol{padding-left:20px}
+
+  .toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,30px);opacity:0;z-index:150;
+    background:#fff;color:var(--ink);padding:12px 18px;border-radius:14px;font-weight:800;box-shadow:0 12px 30px rgba(0,0,0,.4);
+    transition:all .35s;max-width:90vw;text-align:center}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  @media (max-width:880px){
+    .calendar{grid-template-columns:repeat(4,1fr)}
+    .hero{grid-template-columns:1fr}
+    .tree svg{width:200px}
+  }
+  @media (max-width:520px){
+    .calendar{grid-template-columns:repeat(3,1fr);gap:12px}
+    .board{padding:12px;border-radius:18px}
+    main,.hero{padding-left:12px;padding-right:12px}
+    .ans-row{flex-wrap:wrap}
+    .ans-row .btn{width:100%}
+    .card-body{padding:16px 16px 22px}
+    .card-head h2{font-size:1.8rem}
+    .tree svg{width:150px}
+    .sub{font-size:1rem}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .bulb,.orn.odd,.star,.slot.today .door{animation:none!important}
+    .door{transition:none}
+  }
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<canvas id="confetti" aria-hidden="true"></canvas>
+
+<div class="page">
+  <div class="garland" id="garland" aria-hidden="true"></div>
+
+  <header class="hero">
+    <div>
+      <h1>Arves julekalender</h1>
+      <p class="sub">Én matteluke om dagen fram mot jul! Åpne dagens luke, regn ut, skriv inn svaret og se om du traff.</p>
+      <div class="chips" id="chips"></div>
+    </div>
+    <figure class="tree">
+      <svg id="tree" viewBox="0 0 280 340" role="img" aria-label="Juletre laget av Pascals talltrekant"></svg>
+      <figcaption>Pascals juletre – alle oddetallene lyser ✨</figcaption>
+    </figure>
+  </header>
+
+  <main>
+    <div class="board">
+      <div class="calendar" id="calendar"></div>
+    </div>
+    <p class="legend">⭐ = løst &nbsp;·&nbsp; 🎄 = prøvd &nbsp;·&nbsp; 🎁 = åpnet &nbsp;·&nbsp; 🔒 = ikke åpen ennå</p>
+  </main>
+
+  <footer>
+    <svg viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0,70 C200,20 380,95 600,60 C820,25 1000,90 1200,50 L1200,120 L0,120 Z" fill="#cfdcf5"/>
+      <path d="M0,90 C250,55 450,115 700,82 C900,55 1050,100 1200,80 L1200,120 L0,120 Z" fill="#f4f8ff"/>
+    </svg>
+    <div class="foot-text">God jul og lykke til på tentamen! ⛄</div>
+  </footer>
+</div>
+
+<div class="overlay" id="overlay" aria-hidden="true">
+  <div class="card" id="card" role="dialog" aria-modal="true" aria-labelledby="m-title">
+    <div class="card-head">
+      <div>
+        <div class="m-tema" id="m-tema"></div>
+        <h2 id="m-title"></h2>
+      </div>
+      <div class="m-niva" id="m-niva"></div>
+      <button class="close" id="m-close" aria-label="Lukk">×</button>
+    </div>
+    <div class="stripe"></div>
+    <div class="card-body">
+      <div id="m-done" class="done-note" hidden></div>
+      <div id="m-q"></div>
+      <div id="m-answer"></div>
+      <div id="m-hint" class="hint-wrap"></div>
+      <div id="m-feedback"></div>
+      <div id="m-fasit"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<noscript><p style="text-align:center;color:#fff">Kalenderen trenger JavaScript for å virke.</p></noscript>
+
+<script>
+// =====================================================================
+// === CORE START ===  (oppgaver + svarsjekk – ingen DOM her)
+// =====================================================================
+const T = String.raw;
+
+/* Oppgavetyper:
+   num    – ett tall (brøk, desimal, √ osv. godtas)
+   set    – en eller flere løsninger av en likning (rekkefølge spiller ingen rolle)
+   expr   – algebraisk uttrykk; sjekkes ved å sammenligne verdier
+            minFactors: må være faktorisert   maxVarCount: må være forenklet
+            requireRe: må ha en bestemt form   noDiv: ingen brøkstrek
+   choice – flervalg
+   text   – nøyaktig tekst (Python-utskrift)
+   traps  – vanlige feilsvar som gir et ekstra tips                                 */
+const TASKS = [
+{ day:1, tema:'Regnerekkefølge', niva:1, type:'num',
+  q:T`Nissen har skrevet et regnestykke på tavla i verkstedet. Regn ut:
+      $$3 + 4\cdot 2^2 - (6-2)\cdot 3$$`,
+  answer:'7',
+  hint:T`Parenteser først, så potenser, så ganging og deling – og helt til slutt pluss og minus.`,
+  fasit:T`$7$`,
+  losning:T`$$\begin{aligned}3 + 4\cdot 2^2 - (6-2)\cdot 3 &= 3 + 4\cdot 2^2 - 4\cdot 3\\ &= 3 + 4\cdot 4 - 4\cdot 3\\ &= 3 + 16 - 12\\ &= 7\end{aligned}$$`,
+  traps:[{a:'16', m:T`Det ser ut som du regnet $3+4$ først. Husk at ganging kommer før pluss!`}] },
+
+{ day:2, tema:'Potenser', niva:1, type:'num',
+  q:T`Regn ut ved å bruke potensreglene:
+      $$\frac{2^{5}\cdot 4^{2}}{8^{2}}$$`,
+  answer:'8',
+  hint:T`Skriv $4$ og $8$ som potenser med grunntall $2$. Da kan du bruke $a^m\cdot a^n = a^{m+n}$ og $\dfrac{a^m}{a^n}=a^{m-n}$.`,
+  fasit:T`$2^3 = 8$`,
+  losning:T`$4^2 = (2^2)^2 = 2^4$ og $8^2 = (2^3)^2 = 2^6$. Da får vi
+      $$\frac{2^5\cdot 2^4}{2^6} = 2^{5+4-6} = 2^3 = 8$$` },
+
+{ day:3, tema:'Lineære likninger', niva:1, type:'set',
+  q:T`Løs likningen:
+      $$3(x-2) = x + 4$$`,
+  answer:'5',
+  hint:T`Gang ut parentesen først. Samle så alle $x$-ledd på venstre side og tallene på høyre side.`,
+  fasit:T`$x = 5$`,
+  losning:T`$$\begin{aligned}3(x-2) &= x+4\\ 3x-6 &= x+4\\ 3x - x &= 4+6\\ 2x &= 10\\ x &= 5\end{aligned}$$`,
+  traps:[{a:'1', m:T`Har du husket å gange $3$ med <b>begge</b> leddene i parentesen?`}] },
+
+{ day:4, tema:'Python – for-løkke', niva:1, type:'num',
+  q:T`Nissen har skrevet et lite Python-program. Hva skrives ut når programmet kjøres?`,
+  code:`x = 3
+for i in range(4):
+    x = x + i
+print(x)`,
+  answer:'9',
+  hint:T`<code>range(4)</code> gir tallene $0, 1, 2, 3$. Følg med på hva <code>x</code> er etter hver runde.`,
+  fasit:T`<code>9</code>`,
+  losning:T`Løkka kjører fire ganger med <code>i</code> = 0, 1, 2 og 3:
+      <ul><li>i = 0: x = 3 + 0 = 3</li><li>i = 1: x = 3 + 1 = 4</li><li>i = 2: x = 4 + 2 = 6</li><li>i = 3: x = 6 + 3 = 9</li></ul>
+      Til slutt skrives <code>9</code> ut.`,
+  traps:[{a:'13', m:T`Husk at <code>range(4)</code> starter på 0 og stopper <b>før</b> 4.`},{a:'7', m:T`Husk at <code>range(4)</code> gir fire runder: 0, 1, 2 og 3.`}] },
+
+{ day:5, tema:'Tallmengder', niva:1, type:'choice',
+  q:T`Hvilken er den <b>minste</b> tallmengden som tallet
+      $$\sqrt{49} - 10$$ hører til?`,
+  choices:[{v:'N',l:T`$\mathbb{N}$<small>naturlige tall</small>`},{v:'Z',l:T`$\mathbb{Z}$<small>hele tall</small>`},{v:'Q',l:T`$\mathbb{Q}$<small>rasjonale tall</small>`},{v:'R',l:T`$\mathbb{R}$<small>reelle tall</small>`}],
+  answer:'Z',
+  hint:T`Regn ut tallet først. Er det positivt eller negativt? Er det et helt tall?`,
+  fasit:T`$\mathbb{Z}$ – de hele tallene`,
+  losning:T`$\sqrt{49} - 10 = 7 - 10 = -3$.<br>
+      Negative tall er ikke naturlige tall, men $-3$ er et helt tall. Den minste mengden er derfor $\mathbb{Z}$.
+      (Tallet hører også til $\mathbb{Q}$ og $\mathbb{R}$, fordi $\mathbb{N}\subset\mathbb{Z}\subset\mathbb{Q}\subset\mathbb{R}$.)`,
+  traps:[{a:'N', m:T`$\sqrt{49}-10$ blir negativt. Er negative tall naturlige tall?`},
+         {a:'Q', m:T`Tallet hører til $\mathbb{Q}$, men finnes det en <b>mindre</b> mengde det også hører til?`},
+         {a:'R', m:T`Tallet hører til $\mathbb{R}$, men finnes det en <b>mindre</b> mengde det også hører til?`}] },
+
+{ day:6, tema:'Kvadratsetningene', niva:2, type:'expr', maxVarCount:1,
+  q:T`Bruk kvadratsetningene og skriv så enkelt som mulig:
+      $$(x+3)^2 - (x-3)^2$$`,
+  answer:'12x',
+  hint:T`1. kvadratsetning: $(a+b)^2 = a^2+2ab+b^2$.<br>2. kvadratsetning: $(a-b)^2 = a^2-2ab+b^2$.<br>Husk at minustegnet foran parentesen snur fortegnet på <i>alle</i> leddene!`,
+  fasit:T`$12x$`,
+  losning:T`$$\begin{aligned}(x+3)^2-(x-3)^2 &= (x^2+6x+9)-(x^2-6x+9)\\ &= x^2+6x+9-x^2+6x-9\\ &= 12x\end{aligned}$$
+      <b>Smart alternativ:</b> Bruk 3. kvadratsetning $a^2-b^2=(a+b)(a-b)$ med $a = x+3$ og $b = x-3$:
+      $\;(2x)\cdot 6 = 12x$.`,
+  traps:[{a:'18', m:T`Pass på minustegnet foran den siste parentesen – det skal snu fortegnet på <b>alle</b> leddene inni.`},
+         {a:'0',  m:T`Har du husket dobbeltproduktet $2\cdot x\cdot 3$ i kvadratsetningene?`}] },
+
+{ day:7, tema:'Tallmønstre', niva:2, type:'num',
+  q:T`En tallfølge fortsetter slik:
+      $$2,\; 6,\; 12,\; 20,\; 30,\; \ldots$$
+      Hva er tall nummer $10$ i følgen?`,
+  answer:'110',
+  hint:T`Se på differansene mellom tallene. Eller: prøv å skrive hvert tall som et produkt av to tall som kommer etter hverandre.`,
+  fasit:T`$a_{10} = 110$`,
+  losning:T`$2 = 1\cdot 2,\quad 6 = 2\cdot 3,\quad 12 = 3\cdot 4,\quad 20 = 4\cdot 5,\ \ldots$<br>
+      Tall nummer $n$ er altså $a_n = n(n+1)$, og
+      $$a_{10} = 10\cdot 11 = 110$$
+      (Du kan også se at differansene $4, 6, 8, 10, \ldots$ øker med 2 hver gang.)`,
+  traps:[{a:'90', m:T`Sjekk formelen din på tall nr. 1: det skal bli $2$.`}] },
+
+{ day:8, tema:'Faktorisering', niva:2, type:'expr', minFactors:2,
+  q:T`Faktoriser uttrykket så mye som mulig:
+      $$4x^2 - 9$$`,
+  answer:'(2x-3)(2x+3)',
+  hint:T`Begge leddene er kvadrater: $4x^2 = (2x)^2$ og $9 = 3^2$. Hvilken kvadratsetning passer?`,
+  fasit:T`$(2x+3)(2x-3)$`,
+  losning:T`Vi bruker 3. kvadratsetning baklengs, $a^2-b^2 = (a+b)(a-b)$, med $a = 2x$ og $b = 3$:
+      $$4x^2-9 = (2x)^2 - 3^2 = (2x+3)(2x-3)$$` },
+
+{ day:9, tema:'Formelregning', niva:2, type:'expr', vars:['a','g'], ci:true, varsLabel:'A og g', lhs:'h',
+  q:T`Arealet av en trekant er gitt ved
+      $$A = \frac{g\cdot h}{2}$$
+      Snu formelen slik at du får et uttrykk for $h$.`,
+  answer:'2A/g', placeholder:'f.eks. 3A/g',
+  hint:T`Gjør det samme på begge sider: først gange med $2$, så dele på $g$.`,
+  fasit:T`$h = \dfrac{2A}{g}$`,
+  losning:T`$$\begin{aligned}A &= \frac{g\cdot h}{2} &&\big|\cdot 2\\ 2A &= g\cdot h &&\big|:g\\ \frac{2A}{g} &= h\end{aligned}$$`,
+  traps:[{a:'A/(2g)', m:T`Du har delt på 2 i stedet for å gange med 2. Hva må du gjøre for å «bli kvitt» $\tfrac{1}{2}$?`}] },
+
+{ day:10, tema:'Andregradslikninger – produktregelen', niva:2, type:'set',
+  q:T`Løs likningen ved å faktorisere og bruke produktregelen:
+      $$x^2 - 6x = 16$$`,
+  answer:'8;-2',
+  hint:T`Flytt over slik at det står $0$ på høyre side. Finn så to tall som har produkt $-16$ og sum $-6$.`,
+  fasit:T`$x = 8$ eller $x = -2$`,
+  losning:T`$$\begin{aligned}x^2-6x-16 &= 0\\ (x-8)(x+2) &= 0\end{aligned}$$
+      Produktregelen: Et produkt er $0$ bare hvis en av faktorene er $0$.
+      $$x - 8 = 0 \;\;\vee\;\; x + 2 = 0 \quad\Longrightarrow\quad x = 8 \;\;\vee\;\; x = -2$$`,
+  traps:[{a:'16;22', m:T`Produktregelen virker bare når den ene siden er $0$! Flytt $16$ over først.`},
+         {a:'-8;2', m:T`Sjekk fortegnene: $(x-8)(x+2) = 0$ gir $x = 8$ og $x = -2$.`}] },
+
+{ day:11, tema:'Rasjonale uttrykk', niva:2, type:'expr', maxVarCount:2,
+  q:T`Forkort brøken mest mulig:
+      $$\frac{x^2 - 9}{x^2 + 6x + 9}$$`,
+  answer:'(x-3)/(x+3)', placeholder:'f.eks. (x+1)/(x-2)',
+  hint:T`Faktoriser teller og nevner hver for seg med kvadratsetningene. Så kan du forkorte felles faktorer.`,
+  fasit:T`$\dfrac{x-3}{x+3}$`,
+  losning:T`Teller: 3. kvadratsetning. Nevner: 1. kvadratsetning.
+      $$\frac{x^2-9}{x^2+6x+9} = \frac{(x+3)(x-3)}{(x+3)^2} = \frac{\cancel{(x+3)}(x-3)}{\cancel{(x+3)}(x+3)} = \frac{x-3}{x+3}$$
+      Husk: Vi kan bare forkorte <b>faktorer</b>, ikke ledd!`,
+  traps:[{a:'-1', m:T`Det ser ut som du har forkortet ledd i stedet for faktorer. Faktoriser først!`},
+         {a:'(-9)/(6x+9)', m:T`Du kan ikke forkorte $x^2$ mot $x^2$ når de er ledd i en sum. Faktoriser først!`}] },
+
+{ day:12, tema:'Implikasjon og ekvivalens', niva:2, type:'choice',
+  q:T`Hvilket symbol skal stå i den tomme ruta?
+      $$x^2 = 9 \quad \boxed{\phantom{\Leftrightarrow}} \quad x = 3$$`,
+  choices:[{v:'=>',l:T`$\Rightarrow$`},{v:'<=',l:T`$\Leftarrow$`},{v:'<=>',l:T`$\Leftrightarrow$`}],
+  answer:'<=',
+  hint:T`Spør deg selv: Hvis $x = 3$, må da $x^2 = 9$? Og hvis $x^2 = 9$, må da $x = 3$?`,
+  fasit:T`$x^2 = 9 \;\Leftarrow\; x = 3$`,
+  losning:T`Hvis $x = 3$, så er $x^2 = 9$. Det stemmer alltid, så pilen kan peke fra $x = 3$ mot $x^2 = 9$.<br>
+      Men hvis $x^2 = 9$, kan $x$ like gjerne være $-3$. Derfor kan vi <b>ikke</b> bruke $\Rightarrow$ eller $\Leftrightarrow$.
+      $$x^2 = 9 \;\Leftarrow\; x = 3$$`,
+  traps:[{a:'=>', m:T`Hvis $x^2 = 9$, er det helt sikkert at $x = 3$? Hva med $x = -3$?`},
+         {a:'<=>', m:T`Ekvivalens krever at begge veier stemmer. Hva med $x = -3$?`}] },
+
+{ day:13, tema:'Kvadratrøtter', niva:2, type:'num',
+  q:T`Regn ut og skriv svaret så enkelt som mulig:
+      $$\sqrt{50} + \sqrt{18} - \sqrt{8}$$`,
+  answer:'6sqrt(2)', placeholder:'f.eks. 3√5 eller 3sqrt(5)',
+  hint:T`Finn et kvadrattall som går opp i hvert av tallene under rottegnet. For eksempel er $\sqrt{50} = \sqrt{25\cdot 2} = 5\sqrt{2}$.`,
+  fasit:T`$6\sqrt{2}\;\approx\; 8{,}49$`,
+  losning:T`$$\sqrt{50} = \sqrt{25\cdot 2} = 5\sqrt{2},\qquad \sqrt{18} = \sqrt{9\cdot 2} = 3\sqrt{2},\qquad \sqrt{8} = \sqrt{4\cdot 2} = 2\sqrt{2}$$
+      $$5\sqrt{2} + 3\sqrt{2} - 2\sqrt{2} = 6\sqrt{2}$$`,
+  traps:[{a:'sqrt(60)', m:T`Du kan ikke legge sammen tallene under rottegnet! $\sqrt{a}+\sqrt{b} \neq \sqrt{a+b}$. Prøv å skrive hver rot som et tall ganger $\sqrt{2}$.`}] },
+
+{ day:14, tema:'abc-formelen', niva:2, type:'set',
+  q:T`Løs likningen med abc-formelen:
+      $$2x^2 - 3x - 2 = 0$$`,
+  answer:'2;-1/2',
+  hint:T`$$x = \frac{-b \pm \sqrt{b^2-4ac}}{2a}$$ Her er $a = 2$, $b = -3$ og $c = -2$. Pass på fortegnene!`,
+  fasit:T`$x = 2$ eller $x = -\tfrac{1}{2}$`,
+  losning:T`$a = 2,\; b = -3,\; c = -2$
+      $$x = \frac{-(-3) \pm \sqrt{(-3)^2 - 4\cdot 2\cdot(-2)}}{2\cdot 2} = \frac{3 \pm \sqrt{9+16}}{4} = \frac{3 \pm 5}{4}$$
+      $$x = \frac{8}{4} = 2 \qquad\vee\qquad x = \frac{-2}{4} = -\frac{1}{2}$$`,
+  traps:[{a:'-2;1/2', m:T`Sjekk fortegnet foran $b$: $-b = -(-3) = 3$.`}] },
+
+{ day:15, tema:'Python – while-løkke', niva:2, type:'text',
+  q:T`Hva skrives ut når dette programmet kjøres?`,
+  code:`n = 1
+teller = 0
+while n < 100:
+    n = n * 3
+    teller = teller + 1
+print(teller, n)`,
+  answer:'5 243', placeholder:'Skriv nøyaktig det som skrives ut',
+  hint:T`Lag en tabell med <code>n</code> og <code>teller</code>. Løkka fortsetter så lenge <code>n &lt; 100</code> – sjekken skjer i starten av hver runde.`,
+  fasit:T`<code>5 243</code>`,
+  losning:T`<table style="border-collapse:collapse;margin:6px 0">
+      <tr><th style="padding:2px 12px">runde</th><th style="padding:2px 12px">n</th><th style="padding:2px 12px">teller</th></tr>
+      <tr><td align=center>start</td><td align=center>1</td><td align=center>0</td></tr>
+      <tr><td align=center>1</td><td align=center>3</td><td align=center>1</td></tr>
+      <tr><td align=center>2</td><td align=center>9</td><td align=center>2</td></tr>
+      <tr><td align=center>3</td><td align=center>27</td><td align=center>3</td></tr>
+      <tr><td align=center>4</td><td align=center>81</td><td align=center>4</td></tr>
+      <tr><td align=center>5</td><td align=center>243</td><td align=center>5</td></tr></table>
+      Nå er <code>n = 243</code>, som ikke er mindre enn 100, så løkka stopper. <code>print(teller, n)</code> skriver ut <code>5 243</code>.`,
+  traps:[{a:'4 81', m:T`Løkka sjekker betingelsen i <b>starten</b> av hver runde. Når n er 81, er den fortsatt under 100 – så det blir én runde til!`}] },
+
+{ day:16, tema:'Fullstendig kvadrat', niva:3, type:'expr', requireRe:/\)\s*\^\s*\(?\s*2/,
+  formMsg:T`Svaret ditt har riktig verdi, men er ikke skrevet på formen $(x+a)^2+b$. Prøv igjen!`,
+  q:T`Skriv uttrykket på formen $(x+a)^2 + b$ ved å bruke fullstendig kvadrat:
+      $$x^2 + 8x + 7$$`,
+  answer:'(x+4)^2-9', placeholder:'f.eks. (x+2)^2-5',
+  hint:T`Ta halvparten av tallet foran $x$, og kvadrer det. Legg til og trekk fra dette tallet.`,
+  fasit:T`$(x+4)^2 - 9$`,
+  losning:T`Halvparten av $8$ er $4$, og $4^2 = 16$. Vi legger til og trekker fra $16$:
+      $$x^2 + 8x + 7 = \underbrace{x^2 + 8x + 16}_{(x+4)^2} - 16 + 7 = (x+4)^2 - 9$$
+      <b>Bonus:</b> Nå er det lett å løse $x^2+8x+7 = 0$: $(x+4)^2 = 9$ gir $x+4 = \pm 3$, altså $x = -1$ eller $x = -7$.`,
+  traps:[{a:'(x+4)^2+7', m:T`Husk å trekke fra det du la til! $(x+4)^2 = x^2+8x+16$, så du må justere konstantleddet.`},
+         {a:'(x+8)^2-57', m:T`Du skal bruke <b>halvparten</b> av tallet foran $x$.`}] },
+
+{ day:17, tema:'Faktorisering med abc-formelen', niva:3, type:'expr', minFactors:2,
+  q:T`Faktoriser andregradsuttrykket. Bruk gjerne abc-formelen til å finne nullpunktene først.
+      $$3x^2 + 5x - 2$$`,
+  answer:'(3x-1)(x+2)', placeholder:'f.eks. 3(x-1)(x+4)',
+  hint:T`Hvis $x_1$ og $x_2$ er løsningene av $ax^2+bx+c = 0$, så er $$ax^2+bx+c = a(x-x_1)(x-x_2)$$ Ikke glem $a$ foran!`,
+  fasit:T`$3\left(x - \tfrac{1}{3}\right)(x+2) = (3x-1)(x+2)$`,
+  losning:T`Nullpunktene:
+      $$x = \frac{-5 \pm \sqrt{5^2 - 4\cdot 3\cdot(-2)}}{2\cdot 3} = \frac{-5 \pm \sqrt{49}}{6} = \frac{-5 \pm 7}{6}$$
+      $x_1 = \frac{2}{6} = \frac{1}{3}$ og $x_2 = \frac{-12}{6} = -2$. Da blir
+      $$3x^2+5x-2 = 3\left(x-\tfrac{1}{3}\right)(x+2) = (3x-1)(x+2)$$`,
+  traps:[{a:'(x-1/3)(x+2)', m:T`Nesten! Husk tallet $a = 3$ foran: $ax^2+bx+c = a(x-x_1)(x-x_2)$.`},
+         {a:'3(x+1/3)(x-2)', m:T`Sjekk fortegnene! Nullpunktet $x = \tfrac13$ gir faktoren $\left(x - \tfrac13\right)$.`}] },
+
+{ day:18, tema:'Polynomdivisjon', niva:3, type:'expr', noDiv:true,
+  q:T`Utfør polynomdivisjonen:
+      $$(x^3 - 2x^2 - 5x + 6) : (x - 1)$$`,
+  answer:'x^2-x-6', placeholder:'f.eks. x^2+3x-4',
+  hint:T`Start med å spørre: Hva må $x$ ganges med for å bli $x^3$? Gang så hele $(x-1)$ med det, trekk fra, og fortsett.`,
+  fasit:T`$x^2 - x - 6$ &nbsp;(resten er $0$)`,
+  losning:T`<ol>
+      <li>$x^3 : x = x^2$. &nbsp;$x^2(x-1) = x^3 - x^2$. &nbsp;Trekk fra: $(x^3-2x^2) - (x^3-x^2) = -x^2$. Ta ned $-5x$.</li>
+      <li>$-x^2 : x = -x$. &nbsp;$-x(x-1) = -x^2 + x$. &nbsp;Trekk fra: $(-x^2-5x) - (-x^2+x) = -6x$. Ta ned $+6$.</li>
+      <li>$-6x : x = -6$. &nbsp;$-6(x-1) = -6x + 6$. &nbsp;Trekk fra: $(-6x+6) - (-6x+6) = 0$.</li></ol>
+      $$(x^3 - 2x^2 - 5x + 6) : (x - 1) = x^2 - x - 6$$
+      Resten er $0$, så $(x-1)$ er en faktor i polynomet.`,
+  traps:[{a:'x^2-3x-2', m:T`Pass på når du trekker fra: $-2x^2 - (-x^2) = -x^2$.`}] },
+
+{ day:19, tema:'Formelregning', niva:3, type:'expr', vars:['a','f'], varsLabel:'a og f', lhs:'b',
+  q:T`Linseformelen fra fysikken er
+      $$\frac{1}{f} = \frac{1}{a} + \frac{1}{b}$$
+      Løs formelen med hensyn på $b$.`,
+  answer:'af/(a-f)', placeholder:'f.eks. a/(a+f)',
+  hint:T`Få $\tfrac{1}{b}$ alene på én side først. Sett så sammen brøkene på den andre siden med fellesnevner – og «snu» til slutt begge sider.`,
+  fasit:T`$b = \dfrac{af}{a-f}$`,
+  losning:T`$$\begin{aligned}\frac{1}{b} &= \frac{1}{f} - \frac{1}{a}\\[4pt] \frac{1}{b} &= \frac{a}{af} - \frac{f}{af} = \frac{a-f}{af}\\[4pt] b &= \frac{af}{a-f}\end{aligned}$$`,
+  traps:[{a:'f-a', m:T`Du kan ikke «snu» hvert ledd for seg! Sett sammen $\tfrac1f - \tfrac1a$ til én brøk først.`},
+         {a:'af/(f-a)', m:T`Nesten! Sjekk fortegnet i nevneren: $\tfrac1f - \tfrac1a = \tfrac{a-f}{af}$.`}] },
+
+{ day:20, tema:'Rasjonale uttrykk', niva:3, type:'expr', maxVarCount:1,
+  q:T`Trekk sammen og forkort mest mulig:
+      $$\frac{2}{x-1} - \frac{x+3}{x^2-1}$$`,
+  answer:'1/(x+1)', placeholder:'f.eks. 2/(x-3)',
+  hint:T`$x^2 - 1 = (x+1)(x-1)$ (3. kvadratsetning). Det er fellesnevneren. Pass på minustegnet foran den andre brøken!`,
+  fasit:T`$\dfrac{1}{x+1}$`,
+  losning:T`Fellesnevner: $x^2 - 1 = (x+1)(x-1)$
+      $$\begin{aligned}\frac{2}{x-1} - \frac{x+3}{(x+1)(x-1)} &= \frac{2(x+1)}{(x+1)(x-1)} - \frac{x+3}{(x+1)(x-1)}\\[4pt] &= \frac{2x + 2 - x - 3}{(x+1)(x-1)} = \frac{x-1}{(x+1)(x-1)}\\[4pt] &= \frac{1}{x+1}\end{aligned}$$`,
+  traps:[{a:'(x+5)/(x^2-1)', m:T`Pass på minustegnet foran brøken: $-(x+3) = -x - 3$.`}] },
+
+{ day:21, tema:'Python – løkke og if-test', niva:2, type:'num',
+  q:T`Hva skrives ut når programmet kjøres?`,
+  code:`total = 0
+for tall in range(1, 25):
+    if tall % 3 == 0:
+        total = total + tall
+print(total)`,
+  answer:'108',
+  hint:T`<code>tall % 3</code> gir resten når <code>tall</code> deles på 3. Hvis resten er 0, er tallet delelig med 3. Husk at <code>range(1, 25)</code> stopper på 24.`,
+  fasit:T`<code>108</code>`,
+  losning:T`Løkka går gjennom tallene 1, 2, …, 24. Bare tallene som er delelige med 3 blir lagt til:
+      $$3 + 6 + 9 + 12 + 15 + 18 + 21 + 24 = 108$$`,
+  traps:[{a:'84', m:T`Husk at <code>range(1, 25)</code> tar med 24 (men ikke 25).`},{a:'8', m:T`Programmet legger sammen <b>tallene</b>, det teller dem ikke.`}] },
+
+{ day:22, tema:'Faktorisering av tredjegradspolynom', niva:3, type:'expr', minFactors:3,
+  q:T`Faktoriser fullstendig:
+      $$x^3 + 2x^2 - 5x - 6$$`,
+  answer:'(x+1)(x+3)(x-2)', placeholder:'f.eks. (x-1)(x+2)(x+5)',
+  hint:T`Prøv om $x = -1$ er et nullpunkt. Hvis det er det, er $(x+1)$ en faktor – og du kan bruke polynomdivisjon.`,
+  fasit:T`$(x+1)(x+3)(x-2)$`,
+  losning:T`$P(-1) = (-1)^3 + 2(-1)^2 - 5(-1) - 6 = -1 + 2 + 5 - 6 = 0$, så $(x+1)$ er en faktor.<br>
+      Polynomdivisjon: $(x^3 + 2x^2 - 5x - 6) : (x+1) = x^2 + x - 6$<br>
+      Faktoriser videre (f.eks. med abc-formelen): $x^2 + x - 6 = (x+3)(x-2)$
+      $$x^3 + 2x^2 - 5x - 6 = (x+1)(x+3)(x-2)$$` },
+
+{ day:23, tema:'Likninger med rasjonale uttrykk', niva:3, type:'set',
+  q:T`Løs likningen:
+      $$\frac{x}{x-2} - \frac{4}{x+2} = \frac{8}{x^2-4}$$`,
+  answer:'0',
+  hint:T`Fellesnevneren er $x^2-4 = (x-2)(x+2)$. Gang alle ledd med den. Men husk: hvilke $x$-verdier er ikke lov?`,
+  fasit:T`$x = 0$`,
+  losning:T`Fellesnevner: $(x-2)(x+2)$. Vi må ha $x \neq 2$ og $x \neq -2$. Gang alle ledd med fellesnevneren:
+      $$\begin{aligned}x(x+2) - 4(x-2) &= 8\\ x^2 + 2x - 4x + 8 &= 8\\ x^2 - 2x &= 0\\ x(x-2) &= 0\end{aligned}$$
+      Produktregelen gir $x = 0$ eller $x = 2$. Men $x = 2$ gir null i nevneren, så den er <b>ikke</b> gyldig!
+      $$x = 0$$`,
+  traps:[{a:'0;2', m:T`Nesten! Men én av løsningene gjør at vi deler på null i den opprinnelige likningen. Sjekk!`},
+         {a:'2', m:T`Sett $x = 2$ inn i den opprinnelige likningen. Hva skjer med nevneren?`}] },
+
+{ day:24, tema:'Julaftenluka 🎁', niva:3, type:'set', setVar:'n',
+  q:T`Summen av de $n$ første positive heltallene er
+      $$1 + 2 + 3 + \dots + n = \frac{n(n+1)}{2}$$
+      Hvor mange tall må du legge sammen for at summen skal bli $300$?`,
+  answer:'24', placeholder:'n = ...',
+  hint:T`Sett $\dfrac{n(n+1)}{2} = 300$, gang med $2$ og få en andregradslikning. Bruk abc-formelen – og tenk over om alle løsningene gir mening.`,
+  fasit:T`$n = 24$ 🎄`,
+  losning:T`$$\frac{n(n+1)}{2} = 300 \;\;\Longrightarrow\;\; n^2 + n = 600 \;\;\Longrightarrow\;\; n^2 + n - 600 = 0$$
+      $$n = \frac{-1 \pm \sqrt{1^2 - 4\cdot 1\cdot(-600)}}{2} = \frac{-1 \pm \sqrt{2401}}{2} = \frac{-1 \pm 49}{2}$$
+      $n = 24$ eller $n = -25$. Et antall kan ikke være negativt, så $n = 24$.<br><br>
+      Akkurat like mange som lukene i kalenderen! 🎅 <b>God jul, og lykke til på tentamen!</b>`,
+  traps:[{a:'24;-25', m:T`Begge løser likningen – men kan <i>antall</i> tall være negativt? 🤔`}] },
+];
+
+const CORRECT_MSGS = [
+  'Riktig! 🎉 Nissen nikker anerkjennende.',
+  'Helt rett! Du er en ekte mattealv 🧝',
+  'Bingo! Det fortjener en pepperkake 🍪',
+  'Perfekt! Rudolf lyser ekstra sterkt for deg i kveld 🦌',
+  'Stjernesterkt! ⭐ Tentamen, here we come!',
+  'Riktig svar! Du regner raskere enn nissen pakker gaver 🎁',
+  'Yes! Den satt som stjerna på toppen av treet 🌟',
+  'Mesterlig! Hele pepperkakebyen jubler 🏘️',
+  'Korrekt! Det var mattemagi på høyt nivå ✨',
+];
+const WRONG_MSGS = [
+  'Ikke helt denne gangen – men feil er bare et steg på veien! 💪',
+  'Nesten! Selv nissen må sjekke ønskelista to ganger 🎅',
+  'Ikke riktig, men nå vet du akkurat hva du kan øve på før tentamen ✨',
+  'Oi, den var lur! Se på løsningsforslaget, så sitter den neste gang 🎄',
+  'Ikke helt – men Rudolf bommet også på pipa første gang 🦌',
+  'Hold motet oppe! Hjernen vokser mest når ting er litt vanskelige 🧠',
+  'Ikke i mål ennå, men du er på rett vei ⛄',
+  'Den glapp – men gode matematikere lærer av hver feil 🌟',
+  'Ingen fare! Ta en slurk varm kakao, les løsningen og prøv igjen ☕',
+];
+
+// ---------- Uttrykksleser ----------
+class InputError extends Error {}
+
+function preprocess(s){
+  return String(s)
+    .replace(/[−–—]/g,'-')
+    .replace(/[·×⋅∙•]/g,'*')
+    .replace(/[÷:]/g,'/')
+    .replace(/²/g,'^2').replace(/³/g,'^3')
+    .replace(/½/g,'(1/2)')
+    .replace(/\*\*/g,'^')
+    .replace(/sqrt|kvrot|rot/gi,'√')
+    .replace(/(\d),(\d)/g,'$1.$2')
+    .replace(/[{\[]/g,'(').replace(/[}\]]/g,')');
+}
+function stripLhs(s){
+  return String(s).replace(/^\s*[a-zA-Z]\s*[_₀-₉0-9]*\s*=\s*/,'');
+}
+function tokenize(s){
+  const t=[]; let i=0;
+  while(i<s.length){
+    const c=s[i];
+    if(/\s/.test(c)){i++;continue;}
+    if(/[0-9.]/.test(c)){
+      let j=i; while(j<s.length && /[0-9.]/.test(s[j])) j++;
+      const str=s.slice(i,j);
+      if(str.split('.').length>2 || str==='.') throw new InputError(`Jeg forstår ikke tallet «${str}».`);
+      t.push({k:'num',v:parseFloat(str)}); i=j; continue;
+    }
+    if(/[a-zA-Z]/.test(c)){ t.push({k:'var',n:c}); i++; continue; }
+    if('+-*/^()√'.includes(c)){ t.push({k:c}); i++; continue; }
+    if(c==='±') throw new InputError('Skriv de to løsningene hver for seg i stedet for å bruke ±.');
+    if(c==='=') throw new InputError('Skriv bare svaret – uten ekstra likhetstegn.');
+    throw new InputError(`Jeg forstår ikke tegnet «${c}».`);
+  }
+  return t;
+}
+function parse(input){
+  const toks=tokenize(preprocess(input)); let p=0;
+  if(!toks.length) throw new InputError('Skriv inn et svar først 🙂');
+  const peek=()=>toks[p], next=()=>toks[p++];
+  const startsAtom=tk=>tk && (tk.k==='num'||tk.k==='var'||tk.k==='('||tk.k==='√');
+  function expr(){
+    let a=term();
+    while(peek() && (peek().k==='+'||peek().k==='-')){ const op=next().k; a={t:'bin',op,a,b:term()}; }
+    return a;
+  }
+  function term(){
+    let a=unary();
+    for(;;){
+      const tk=peek();
+      if(tk && (tk.k==='*'||tk.k==='/')){ next(); a={t:'bin',op:tk.k,a,b:unary()}; }
+      else if(startsAtom(tk)){ a={t:'bin',op:'*',a,b:power(),imp:true}; }
+      else break;
+    }
+    return a;
+  }
+  function unary(){
+    const tk=peek();
+    if(tk && tk.k==='-'){ next(); return {t:'neg',a:unary()}; }
+    if(tk && tk.k==='+'){ next(); return unary(); }
+    return power();
+  }
+  function power(){
+    const base=atom();
+    if(peek() && peek().k==='^'){ next(); return {t:'bin',op:'^',a:base,b:unary()}; }
+    return base;
+  }
+  function atom(){
+    const tk=next();
+    if(!tk) throw new InputError('Svaret ser ut til å slutte for tidlig – mangler det noe?');
+    if(tk.k==='num') return {t:'num',v:tk.v};
+    if(tk.k==='var') return {t:'var',n:tk.n};
+    if(tk.k==='('){
+      const e=expr(); const c=next();
+      if(!c || c.k!==')') throw new InputError('Det mangler en slutt-parentes «)».');
+      return {t:'par',a:e};
+    }
+    if(tk.k==='√') return {t:'fn',f:'sqrt',a:atom()};
+    if(tk.k===')') throw new InputError('Det er en slutt-parentes «)» for mye.');
+    throw new InputError(`Jeg forstår ikke hva «${tk.k}» gjør der.`);
+  }
+  const res=expr();
+  if(p<toks.length) throw new InputError(toks[p].k===')' ? 'Det er en slutt-parentes «)» for mye.' : 'Jeg klarte ikke å lese hele svaret ditt.');
+  return res;
+}
+function ev(n,env){
+  switch(n.t){
+    case 'num': return n.v;
+    case 'var': if(!(n.n in env)) throw new InputError(`Ukjent bokstav «${n.n}».`); return env[n.n];
+    case 'par': return ev(n.a,env);
+    case 'neg': return -ev(n.a,env);
+    case 'fn':  return Math.sqrt(ev(n.a,env));
+    case 'bin': {
+      const a=ev(n.a,env), b=ev(n.b,env);
+      switch(n.op){ case '+':return a+b; case '-':return a-b; case '*':return a*b; case '/':return a/b; case '^':return Math.pow(a,b); }
+    }
+  }
+  return NaN;
+}
+function varsOf(n,set=new Set()){
+  if(n.t==='var') set.add(n.n);
+  if(n.a) varsOf(n.a,set);
+  if(n.b) varsOf(n.b,set);
+  return set;
+}
+function countVars(n){ return (n.t==='var'?1:0) + (n.a?countVars(n.a):0) + (n.b?countVars(n.b):0); }
+function hasVar(n){ return countVars(n)>0; }
+function hasDiv(n){ return (n.t==='bin'&&n.op==='/') || (n.a?hasDiv(n.a):false) || (n.b?hasDiv(n.b):false); }
+function factorCount(n){
+  if(n.t==='par'||n.t==='neg') return factorCount(n.a);
+  if(n.t==='bin' && n.op==='*') return factorCount(n.a)+factorCount(n.b);
+  if(n.t==='bin' && n.op==='^' && n.b.t==='num' && Number.isInteger(n.b.v) && n.b.v>0) return n.b.v*factorCount(n.a);
+  return hasVar(n)?1:0;
+}
+function equivalent(a,b,vars){
+  let good=0;
+  for(let k=0;k<60 && good<10;k++){
+    const env={}; vars.forEach(v=>env[v]=Math.round((-4.6+9.3*Math.random())*1000)/1000+0.0123);
+    let va,vb;
+    try{ va=ev(a,env); vb=ev(b,env); }catch(e){ continue; }
+    if(!isFinite(va)||!isFinite(vb)||Math.abs(vb)>1e6) continue;
+    if(Math.abs(va-vb) > 1e-7*Math.max(1,Math.abs(vb))) return false;
+    good++;
+  }
+  return good>=4;
+}
+function closeNum(a,b){ return Math.abs(a-b) <= Math.max(0.006, 1e-9*Math.abs(b)); }
+function normText(s){ return String(s).toLowerCase().replace(/["'«»,()]/g,' ').replace(/\s+/g,' ').trim(); }
+function evalNumber(str){
+  const ast=parse(stripLhs(str));
+  if(varsOf(ast).size) throw new InputError('Svaret skal være et tall – uten bokstaver.');
+  const v=ev(ast,{});
+  if(!isFinite(v)) throw new InputError('Svaret ditt gir ikke et gyldig tall.');
+  return v;
+}
+function splitSet(str){
+  let s=String(str).replace(/(\d),(\d)/g,'$1.$2').replace(/[{}\[\]]/g,' ').replace(/^\s*L\s*=\s*/i,'');
+  const parts=s.split(/\s*(?:;|,|\bog\b|\beller\b|∨|\bv\b|\|)\s*/i).map(x=>stripLhs(x.trim())).filter(x=>x.trim());
+  const out=[];
+  parts.forEach(pt=>{
+    const q=pt.replace(/\+\/-|\+-/g,'±');
+    if(q.includes('±')){ out.push(q.replace('±','+')); out.push(q.replace('±','-')); }
+    else out.push(pt);
+  });
+  return out;
+}
+function dedupe(vals){ const r=[]; vals.forEach(v=>{ if(!r.some(x=>closeNum(v,x))) r.push(v); }); return r; }
+function evalSet(str){
+  const parts=splitSet(str);
+  if(!parts.length) throw new InputError('Skriv inn minst én løsning.');
+  return dedupe(parts.map(evalNumber));
+}
+function sameSet(a,b){
+  if(a.length!==b.length) return false;
+  const used=b.map(()=>false);
+  return a.every(x=>{ const i=b.findIndex((y,k)=>!used[k]&&closeNum(x,y)); if(i<0) return false; used[i]=true; return true; });
+}
+function listNo(arr){ return arr.length<2 ? arr.join('') : arr.slice(0,-1).join(', ')+' og '+arr[arr.length-1]; }
+function parseExpr(t,str){
+  let s=stripLhs(str); if(t.ci) s=s.toLowerCase();
+  const ast=parse(s);
+  const allowed=t.vars||['x'];
+  const bad=[...varsOf(ast)].filter(v=>!allowed.includes(v));
+  if(bad.length) throw new InputError(`Svaret skal bare inneholde ${t.varsLabel||listNo(allowed)} – ikke ${listNo(bad)}.`);
+  return ast;
+}
+
+function checkAnswer(t,input){
+  const raw=String(input==null?'':input).trim();
+  if(!raw) return {status:'error',msg:'Skriv inn et svar først 🙂'};
+  const trapFor=fn=>{ for(const tr of (t.traps||[])){ try{ if(fn(tr.a)) return tr.m; }catch(e){} } return null; };
+  try{
+    if(t.type==='choice'){
+      if(raw===t.answer) return {status:'correct'};
+      return {status:'wrong',msg:trapFor(a=>a===raw)};
+    }
+    if(t.type==='text'){
+      if(normText(raw)===normText(t.answer)) return {status:'correct'};
+      return {status:'wrong',msg:trapFor(a=>normText(a)===normText(raw))};
+    }
+    if(t.type==='num'){
+      const v=evalNumber(raw);
+      if(closeNum(v,evalNumber(t.answer))) return {status:'correct'};
+      return {status:'wrong',msg:trapFor(a=>closeNum(v,evalNumber(a)))};
+    }
+    if(t.type==='set'){
+      const s=evalSet(raw), ans=evalSet(t.answer);
+      if(sameSet(s,ans)) return {status:'correct'};
+      const tm=trapFor(a=>sameSet(s,evalSet(a)));
+      if(tm) return {status:'wrong',msg:tm};
+      if(s.length<ans.length && s.every(x=>ans.some(y=>closeNum(x,y))))
+        return {status:'partial',msg:'Riktig så langt! 👍 Men likningen har flere løsninger – finn alle og skriv dem med ; mellom.'};
+      return {status:'wrong',msg:null};
+    }
+    if(t.type==='expr'){
+      const a=parseExpr(t,raw), b=parseExpr(t,t.answer);
+      const vars=t.vars||['x'];
+      if(equivalent(a,b,vars)){
+        if(t.minFactors){
+          const fc=factorCount(a);
+          if(fc<2) return {status:'partial',msg:'Svaret ditt har riktig verdi, men det er ikke faktorisert. Prøv å skrive det som et produkt av faktorer, f.eks. (x+1)(x-2).'};
+          if(fc<t.minFactors) return {status:'partial',msg:'Godt på vei! 👍 Men uttrykket kan faktoriseres enda mer.'};
+        }
+        if(t.maxVarCount && countVars(a)>t.maxVarCount) return {status:'partial',msg:'Svaret ditt har riktig verdi, men kan forenkles mer. Prøv igjen!'};
+        if(t.requireRe && !t.requireRe.test(preprocess(raw))) return {status:'partial',msg:t.formMsg||'Svaret har riktig verdi, men ikke riktig form.'};
+        if(t.noDiv && hasDiv(a)) return {status:'partial',msg:'Svaret har riktig verdi, men skriv det som et polynom – uten brøkstrek.'};
+        return {status:'correct'};
+      }
+      return {status:'wrong',msg:trapFor(x=>equivalent(a,parseExpr(t,x),vars))};
+    }
+  }catch(e){
+    if(e instanceof InputError) return {status:'error',msg:e.message};
+    return {status:'error',msg:'Jeg klarte ikke helt å lese svaret ditt. Sjekk parenteser og tegn.'};
+  }
+  return {status:'error',msg:'Ukjent oppgavetype.'};
+}
+
+// ---------- LaTeX-forhåndsvisning av det eleven skriver ----------
+const unpar=n=>n.t==='par'?n.a:n;
+function fmtNum(v){ let s=Number.isInteger(v)?String(v):String(+v.toPrecision(8)); return s.replace('.','{,}'); }
+function texOf(n){
+  switch(n.t){
+    case 'num': return fmtNum(n.v);
+    case 'var': return n.n;
+    case 'par': return '\\left('+texOf(n.a)+'\\right)';
+    case 'neg': return '-'+texOf(n.a);
+    case 'fn':  return '\\sqrt{'+texOf(unpar(n.a))+'}';
+    case 'bin': {
+      const A=texOf(n.a), B=texOf(n.b);
+      if(n.op==='+') return A+'+'+B;
+      if(n.op==='-') return A+'-'+B;
+      if(n.op==='*') return (n.imp && n.b.t!=='num') ? A+'\\,'+B : A+'\\cdot '+B;
+      if(n.op==='/') return '\\dfrac{'+texOf(unpar(n.a))+'}{'+texOf(unpar(n.b))+'}';
+      if(n.op==='^') return '{'+A+'}^{'+texOf(unpar(n.b))+'}';
+    }
+  }
+  return '';
+}
+function previewTex(t,input){
+  if(!String(input).trim()) return null;
+  try{
+    if(t.type==='set'){
+      const v=t.setVar||'x';
+      return splitSet(input).map(p=>v+'='+texOf(parse(p))).join('\\quad\\vee\\quad ');
+    }
+    if(t.type==='num') return texOf(parse(stripLhs(input)));
+    if(t.type==='expr') return (t.lhs?t.lhs+'=':'')+texOf(parse(stripLhs(input)));
+  }catch(e){ return null; }
+  return null;
+}
+// === CORE END ===
+
+// =====================================================================
+// Grensesnitt
+// =====================================================================
+const STORE_KEY='arves-julekalender-1t';
+const params=new URLSearchParams(location.search);
+const PREVIEW=params.has('alle')||params.has('laerer')||params.has('lærer');
+const ORDER=[7,15,2,20,11,23,4,18,9,13,1,22,16,5,24,10,3,19,12,8,21,14,6,17];
+const SYMS=['π','√','Σ','∞','±','x²','Δ','÷','≈','∠','%','ℝ','ℚ','⇔'];
+const REDUCED=window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+let state=load();
+function load(){
+  try{ const s=JSON.parse(localStorage.getItem(STORE_KEY)); if(s && s.opened) return s; }catch(e){}
+  return {opened:{},solved:{},tried:{}};
+}
+function save(){ try{ localStorage.setItem(STORE_KEY,JSON.stringify(state)); }catch(e){} }
+
+function osloToday(){
+  try{
+    const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Oslo',year:'numeric',month:'numeric',day:'numeric'}).formatToParts(new Date());
+    const g=k=>+parts.find(p=>p.type===k).value;
+    return {y:g('year'),m:g('month'),d:g('day')};
+  }catch(e){ const n=new Date(); return {y:n.getFullYear(),m:n.getMonth()+1,d:n.getDate()}; }
+}
+const today=osloToday();
+function isUnlocked(day){
+  if(PREVIEW) return true;
+  if(today.m===12) return today.d>=day;
+  if(today.m===1) return true;
+  return false;
+}
+
+const $=id=>document.getElementById(id);
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function highlight(code){
+  return esc(code).replace(/(\b(?:for|in|while|if|elif|else|and|or|not)\b)|(\b(?:print|range|input|int|float)\b)|(\b\d+\b)/g,
+    (m,kw,fn,nm)=> kw?`<span class="kw">${kw}</span>`: fn?`<span class="fn">${fn}</span>`:`<span class="nm">${nm}</span>`);
+}
+const MATH_OPTS={delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false};
+function renderMath(el){ if(window.renderMathInElement) renderMathInElement(el,MATH_OPTS); }
+let lastPick={};
+function pick(list,key){ let i; do{ i=Math.floor(Math.random()*list.length); }while(list.length>1 && i===lastPick[key]); lastPick[key]=i; return list[i]; }
+
+// ---------- lysslynge ----------
+function buildGarland(){
+  const g=$('garland'); const n=Math.max(10,Math.round(innerWidth/70));
+  const colors=['#ff4d5a','#ffd23f','#3ddc84','#4cc9f0','#ff8fab'];
+  let path='M0,8 ';
+  const pts=[];
+  for(let i=0;i<=n;i++){
+    const x=i/n*100;
+    if(i>0){ const px=(i-0.5)/n*100; path+=`Q${px},44 ${x},8 `; }
+    if(i<n){ pts.push((i+0.5)/n*100); }
+  }
+  g.innerHTML=`<svg viewBox="0 0 100 60" preserveAspectRatio="none"><path d="${path}" fill="none" stroke="#2c3b55" stroke-width="0.35" vector-effect="non-scaling-stroke" style="stroke-width:2px"/></svg>`;
+  pts.forEach((x,i)=>{
+    const b=document.createElement('span'); b.className='bulb';
+    const c=colors[i%colors.length];
+    b.style.left=x+'%'; b.style.top='27px'; b.style.background=c; b.style.color=c;
+    b.style.animationDelay=(i%5)*0.45+'s';
+    g.appendChild(b);
+  });
+}
+
+// ---------- Pascals juletre ----------
+function buildTree(){
+  const svg=$('tree'); const ns='http://www.w3.org/2000/svg';
+  let html=`<defs><radialGradient id="goldBall" cx="35%" cy="35%" r="70%"><stop offset="0%" stop-color="#fff6c9"/><stop offset="55%" stop-color="#f2c14e"/><stop offset="100%" stop-color="#b9801a"/></radialGradient>
+    <linearGradient id="treeG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2a8a57"/><stop offset="100%" stop-color="#0f4a2e"/></linearGradient></defs>`;
+  html+=`<polygon points="140,36 6,306 274,306" fill="url(#treeG)" opacity=".55"/>`;
+  html+=`<rect x="124" y="306" width="32" height="28" rx="3" fill="#6b3f1f"/>`;
+  const C=(n,k)=>{let r=1;for(let i=1;i<=k;i++) r=r*(n-k+i)/i; return Math.round(r);};
+  for(let n=0;n<8;n++){
+    for(let k=0;k<=n;k++){
+      const v=C(n,k), x=140+(k-n/2)*33, y=66+n*32, odd=v%2===1;
+      html+=`<g class="orn ${odd?'odd':'even'}" style="animation-delay:${((n*3+k)%7)*0.4}s"><circle cx="${x}" cy="${y}" r="13.5"/><text x="${x}" y="${y+0.5}">${v}</text></g>`;
+    }
+  }
+  // stjerne
+  let pts=''; for(let i=0;i<10;i++){ const r=i%2?7:17, a=-Math.PI/2+i*Math.PI/5; pts+=`${(140+r*Math.cos(a)).toFixed(1)},${(30+r*Math.sin(a)).toFixed(1)} `; }
+  html+=`<polygon class="star" points="${pts}" fill="#ffd65c" stroke="#fff3b0" stroke-width="1.2"/>`;
+  svg.innerHTML=html;
+}
+
+// ---------- kalender ----------
+function buildCalendar(){
+  const cal=$('calendar'); cal.innerHTML='';
+  ORDER.forEach((day,i)=>{
+    const slot=document.createElement('div');
+    slot.className='slot v'+(i%5)+(day===24?' big':'');
+    slot.dataset.day=day;
+    slot.innerHTML=`<div class="inside"><span class="inside-icon"></span><span class="inside-label">Luke ${day}</span></div>
+      <button class="door" type="button"><span class="num">${day}</span><span class="sym">${day===24?'★':SYMS[(day*5)%SYMS.length]}</span><span class="knob"></span><span class="lock" aria-hidden="true">🔒</span></button>`;
+    slot.addEventListener('click',()=>onSlot(slot,day));
+    cal.appendChild(slot);
+  });
+  refreshAll();
+}
+function refreshAll(){
+  document.querySelectorAll('.slot').forEach(slot=>{
+    const day=+slot.dataset.day, un=isUnlocked(day);
+    slot.classList.toggle('locked',!un);
+    slot.classList.toggle('open',!!state.opened[day] && un);
+    slot.classList.toggle('today',un && !PREVIEW && today.m===12 && today.d===day);
+    const icon=state.solved[day]?'⭐':state.tried[day]?'🎄':'🎁';
+    slot.querySelector('.inside-icon').textContent=icon;
+    const status=!un?'låst':state.solved[day]?'løst':state.tried[day]?'prøvd':state.opened[day]?'åpnet':'klar til å åpnes';
+    slot.querySelector('.door').setAttribute('aria-label',`Luke ${day}, ${status}`);
+  });
+  updateChips();
+}
+function updateChips(){
+  const solved=Object.keys(state.solved).length;
+  let html=`<span class="chip">⭐ ${solved} av 24 løst</span>`;
+  if(today.m===12 && today.d<24) html+=`<span class="chip">🎅 ${24-today.d} ${24-today.d===1?'dag':'dager'} til julaften</span>`;
+  else if(today.m===12 && today.d===24) html+=`<span class="chip">🎁 Det er julaften!</span>`;
+  else if(today.m!==12 && today.m!==1 && !PREVIEW) html+=`<span class="chip">📅 Kalenderen åpner 1. desember</span>`;
+  if(PREVIEW) html+=`<span class="chip preview">👀 Forhåndsvisning – alle luker er åpne <button id="resetBtn">nullstill</button></span>`;
+  $('chips').innerHTML=html;
+  const rb=$('resetBtn');
+  if(rb) rb.onclick=()=>{ state={opened:{},solved:{},tried:{}}; save(); refreshAll(); toast('Fremgangen er nullstilt 🧹'); };
+}
+function onSlot(slot,day){
+  if(!isUnlocked(day)){
+    slot.classList.remove('wiggle'); void slot.offsetWidth; slot.classList.add('wiggle');
+    toast(today.m===12 ? `Tålmodighet! 🎅 Luke ${day} åpner ${day}. desember.` : 'Kalenderen åpner 1. desember 🎄');
+    return;
+  }
+  if(!state.opened[day]){
+    state.opened[day]=true; save();
+    slot.classList.add('open'); slot.classList.remove('today');
+    setTimeout(()=>openTask(day), REDUCED?50:650);
+  } else openTask(day);
+}
+
+// ---------- oppgavekort ----------
+let current=null, lastFocus=null;
+const TYPE_HELP={
+  num:'Brøk: 3/4 · Desimaltall: 0,5 · Kvadratrot: √2 eller sqrt(2) · Potens: 2^3',
+  set:'Skriv alle løsningene og skill dem med ; eller «og». Brøk: 3/4 · Rot: sqrt(5)',
+  expr:'Potens: x^2 · Gange: 2x eller 2*x · Brøk: (x+1)/(x-2) · Husk parenteser rundt teller og nevner!',
+  text:'Skriv nøyaktig det programmet skriver ut. Bruk mellomrom mellom tallene hvis det skrives ut flere ting.',
+};
+const TYPE_PH={num:'Skriv svaret ditt her', set:'f.eks. x = 2 ; x = -1/2', expr:'f.eks. (x+2)(x-1)', text:'Skriv nøyaktig det som skrives ut'};
+const KEYS=[['x²','^2'],['^','^'],['√','√('],['(','('],[')',')'],['/','/'],[';',' ; ']];
+
+function openTask(day){
+  const t=TASKS.find(x=>x.day===day); current=t;
+  lastFocus=document.activeElement;
+  $('m-title').textContent=`Luke ${day}`;
+  $('m-tema').textContent=t.tema;
+  $('m-niva').textContent='❄'.repeat(t.niva)+' '+['','Lett','Middels','Utfordrende'][t.niva];
+  const done=$('m-done');
+  if(state.solved[day]){ done.hidden=false; done.textContent='⭐ Du har allerede løst denne luka – men du kan gjerne prøve igjen!'; }
+  else done.hidden=true;
+
+  let q=`<div class="q">${t.q}</div>`;
+  if(t.code) q+=`<pre class="code">${highlight(t.code)}</pre>`;
+  $('m-q').innerHTML=q;
+
+  const ans=$('m-answer');
+  if(t.type==='choice'){
+    ans.innerHTML=`<div class="choices">${t.choices.map(c=>`<button class="choice" type="button" data-v="${esc(c.v)}">${c.l}</button>`).join('')}</div>`;
+    ans.querySelectorAll('.choice').forEach(b=>b.addEventListener('click',()=>{
+      ans.querySelectorAll('.choice').forEach(x=>x.classList.remove('picked-ok','picked-bad'));
+      const r=submit(b.dataset.v);
+      b.classList.add(r.status==='correct'?'picked-ok':'picked-bad');
+    }));
+  } else {
+    const keys=t.type==='text'?'':`<div class="keys" aria-label="Hjelpetaster">${KEYS.filter(k=>t.type==='set'||k[0]!==';').map(k=>`<button type="button" class="key" data-ins="${esc(k[1])}">${k[0]}</button>`).join('')}</div>`;
+    ans.innerHTML=`<form class="ans" id="ans-form" autocomplete="off">
+      <label for="ans-input">Ditt svar</label>
+      <div class="ans-row">${t.lhs?`<span class="lhs">${t.lhs} =</span>`:''}
+        <input id="ans-input" type="text" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="${esc(t.placeholder||TYPE_PH[t.type])}">
+        <button class="btn" type="submit">Sjekk svaret ✨</button></div>
+      ${keys}
+      <div class="preview" id="ans-preview"></div>
+      <div class="help">${TYPE_HELP[t.type]}</div></form>`;
+    const inp=$('ans-input');
+    $('ans-form').addEventListener('submit',e=>{ e.preventDefault(); submit(inp.value); });
+    inp.addEventListener('input',()=>updatePreview(inp.value));
+    ans.querySelectorAll('.key').forEach(k=>k.addEventListener('click',()=>{
+      const s=inp.selectionStart??inp.value.length, e2=inp.selectionEnd??inp.value.length, ins=k.dataset.ins;
+      inp.value=inp.value.slice(0,s)+ins+inp.value.slice(e2);
+      inp.focus(); inp.setSelectionRange(s+ins.length,s+ins.length); updatePreview(inp.value);
+    }));
+  }
+
+  $('m-hint').innerHTML=t.hint?`<button type="button" class="linkbtn" id="hintBtn">🎁 Trenger du et hint?</button><div class="hint" id="hintBox" hidden>${t.hint}</div>`:'';
+  if(t.hint) $('hintBtn').onclick=()=>{ const h=$('hintBox'); h.hidden=!h.hidden; $('hintBtn').textContent=h.hidden?'🎁 Trenger du et hint?':'🎁 Skjul hintet'; };
+  $('m-feedback').innerHTML='';
+  $('m-fasit').innerHTML='';
+
+  const ov=$('overlay'); ov.classList.add('show'); ov.setAttribute('aria-hidden','false');
+  document.body.style.overflow='hidden';
+  $('card').scrollTop=0;
+  renderMath($('card'));
+  setTimeout(()=>{ const inp=$('ans-input'); if(inp && !('ontouchstart' in window)) inp.focus(); else $('m-close').focus(); },60);
+}
+function updatePreview(val){
+  const el=$('ans-preview'); if(!el) return;
+  const tex=previewTex(current,val);
+  if(!tex){ el.innerHTML=''; return; }
+  if(window.katex){
+    el.innerHTML='<span class="lbl">Du skrev:</span><span class="math"></span>';
+    try{ katex.render(tex,el.querySelector('.math'),{throwOnError:false}); }catch(e){ el.innerHTML=''; }
+  }
+}
+function closeTask(){
+  const ov=$('overlay'); ov.classList.remove('show'); ov.setAttribute('aria-hidden','true');
+  document.body.style.overflow='';
+  if(lastFocus && lastFocus.focus) lastFocus.focus();
+}
+function submit(value){
+  const t=current, r=checkAnswer(t,value), fb=$('m-feedback');
+  if(r.status==='error'||r.status==='partial'){
+    fb.innerHTML=`<div class="fb ${r.status}">${r.status==='error'?'🤔 ':'🔎 '}${r.msg}</div>`;
+    renderMath(fb); return r;
+  }
+  state.tried[t.day]=true;
+  if(r.status==='correct'){
+    state.solved[t.day]=true;
+    fb.innerHTML=`<div class="fb ok">${t.day===24?'🎄 RIKTIG! Du har klart julaftenluka – God jul! 🎅':pick(CORRECT_MSGS,'ok')}</div>`;
+    confetti(t.day===24?320:170);
+    const card=$('card'); card.classList.remove('cheer'); void card.offsetWidth; card.classList.add('cheer');
+  } else {
+    fb.innerHTML=`<div class="fb bad">${pick(WRONG_MSGS,'bad')}${r.msg?`<div class="trap">💡 ${r.msg}</div>`:''}</div>`;
+  }
+  save(); refreshAll();
+  const fa=$('m-fasit');
+  fa.innerHTML=`<div class="fasit"><h3>📜 Fasit</h3><div class="svar">${t.fasit}</div><h3>✏️ Løsningsforslag</h3><div class="los">${t.losning}</div></div>`;
+  renderMath(fb); renderMath(fa);
+  setTimeout(()=>fb.scrollIntoView({behavior:REDUCED?'auto':'smooth',block:'nearest'}),50);
+  return r;
+}
+
+function toast(msg){
+  const el=$('toast'); el.textContent=msg; el.classList.add('show');
+  clearTimeout(toast._t); toast._t=setTimeout(()=>el.classList.remove('show'),2600);
+}
+
+// ---------- snø (med litt matte i) ----------
+function sizeCanvas(c,ctx){
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  c.width=innerWidth*dpr; c.height=innerHeight*dpr;
+  c.style.width=innerWidth+'px'; c.style.height=innerHeight+'px';
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+}
+const snowCv=$('snow'), sctx=snowCv.getContext('2d');
+let flakes=[];
+const SNOW_GLYPHS=['π','√','∞','Σ','±','x²','÷','❄','∆'];
+function makeFlake(top){
+  const glyph=Math.random()<0.12;
+  return {x:Math.random()*innerWidth, y:top?Math.random()*innerHeight:-20, r:1+Math.random()*2.6,
+    sp:(REDUCED?0.15:0.35)+Math.random()*(REDUCED?0.3:0.9), ph:Math.random()*6.28, o:0.35+Math.random()*0.5,
+    g:glyph?SNOW_GLYPHS[Math.floor(Math.random()*SNOW_GLYPHS.length)]:null, fs:11+Math.random()*9};
+}
+function initSnow(){
+  sizeCanvas(snowCv,sctx);
+  const n=REDUCED?35:(innerWidth<600?70:130);
+  flakes=Array.from({length:n},()=>makeFlake(true));
+}
+function snowLoop(){
+  sctx.clearRect(0,0,innerWidth,innerHeight);
+  for(const f of flakes){
+    f.y+=f.sp; f.ph+=0.012; f.x+=Math.sin(f.ph)*0.35;
+    if(f.y>innerHeight+20){ Object.assign(f,makeFlake(false)); }
+    sctx.globalAlpha=f.o;
+    if(f.g){ sctx.fillStyle='#dfe9ff'; sctx.font=`${f.fs}px Georgia, serif`; sctx.fillText(f.g,f.x,f.y); }
+    else { sctx.fillStyle='#fff'; sctx.beginPath(); sctx.arc(f.x,f.y,f.r,0,6.283); sctx.fill(); }
+  }
+  sctx.globalAlpha=1;
+  requestAnimationFrame(snowLoop);
+}
+
+// ---------- konfetti ----------
+const cf=$('confetti'), cctx=cf.getContext('2d');
+let parts=[], cfRun=false;
+function confetti(amount){
+  sizeCanvas(cf,cctx);
+  const W=innerWidth,H=innerHeight;
+  const colors=['#e63946','#2a9d8f','#f4d35e','#ffffff','#52b788','#ff8fab','#4cc9f0'];
+  const glyphs=['★','π','√','✦','❄','Σ','🎄'];
+  for(let i=0;i<amount;i++){
+    const side=i%3; let x,y,vx,vy;
+    if(side===0){ x=-10; y=H*0.8; vx=5+Math.random()*10; vy=-(10+Math.random()*10); }
+    else if(side===1){ x=W+10; y=H*0.8; vx=-(5+Math.random()*10); vy=-(10+Math.random()*10); }
+    else { x=W/2+(Math.random()-.5)*W*0.6; y=-20-Math.random()*80; vx=(Math.random()-.5)*5; vy=Math.random()*3; }
+    const r=Math.random();
+    parts.push({x,y,vx,vy,rot:Math.random()*6.28,vr:(Math.random()-.5)*0.3,s:7+Math.random()*8,
+      c:colors[i%colors.length],shape:r<0.14?2:(r<0.6?0:1),g:glyphs[i%glyphs.length],life:0});
+  }
+  if(!cfRun){ cfRun=true; requestAnimationFrame(cfLoop); }
+}
+function cfLoop(){
+  const W=innerWidth,H=innerHeight;
+  cctx.clearRect(0,0,W,H);
+  for(const p of parts){
+    p.vy+=0.22; p.vx*=0.985; p.vy*=0.985; p.x+=p.vx; p.y+=p.vy; p.rot+=p.vr; p.life++;
+    cctx.save(); cctx.translate(p.x,p.y); cctx.rotate(p.rot); cctx.fillStyle=p.c;
+    if(p.shape===0){ cctx.scale(1,Math.cos(p.life*0.15)); cctx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2); }
+    else if(p.shape===1){ cctx.beginPath(); cctx.arc(0,0,p.s/3,0,6.283); cctx.fill(); }
+    else { cctx.font=`${p.s*1.8}px Georgia, serif`; cctx.textAlign='center'; cctx.textBaseline='middle'; cctx.fillText(p.g,0,0); }
+    cctx.restore();
+  }
+  parts=parts.filter(p=>p.y<H+60 && p.life<420);
+  if(parts.length) requestAnimationFrame(cfLoop);
+  else { cfRun=false; cctx.clearRect(0,0,W,H); }
+}
+
+// ---------- oppstart ----------
+document.addEventListener('DOMContentLoaded',()=>{
+  buildGarland(); buildTree(); buildCalendar();
+  initSnow(); requestAnimationFrame(snowLoop);
+  $('m-close').addEventListener('click',closeTask);
+  $('overlay').addEventListener('click',e=>{ if(e.target.id==='overlay') closeTask(); });
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape' && $('overlay').classList.contains('show')) closeTask(); });
+  let rt; addEventListener('resize',()=>{ clearTimeout(rt); rt=setTimeout(()=>{ initSnow(); buildGarland(); },200); });
+});
+</script>
+</body>
+</html>
