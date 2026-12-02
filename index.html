@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Arves julekalender</title>
+<title>Merry X-math! – julekalender i matematikk</title>
 <meta name="description" content="Matematikk 1T – én matteluke om dagen fram mot tentamen og jul.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Caveat:wght@700&family=Nunito:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
@@ -56,13 +56,28 @@
   .kicker{margin:0;text-transform:uppercase;letter-spacing:.18em;font-size:.8rem;font-weight:800;color:#9fb6e8}
   h1{
     font-family:"Mountains of Christmas","Georgia",serif;font-weight:700;
-    font-size:clamp(2.8rem,8vw,5.6rem);line-height:1;margin:.15em 0 .2em;
+    font-size:clamp(2.8rem,8vw,5.6rem);line-height:1;margin:.6em 0 .25em;white-space:nowrap;
+    filter:drop-shadow(0 3px 14px rgba(242,193,78,.3));
+  }
+  h1 .gold{
     background:linear-gradient(180deg,#fff7d9 0%,#f6d27a 45%,#d9982a 100%);
     -webkit-background-clip:text;background-clip:text;color:transparent;
-    filter:drop-shadow(0 3px 14px rgba(242,193,78,.35));
   }
-  h1 .tree-emoji{-webkit-text-fill-color:initial;font-size:.7em;vertical-align:.08em}
-  .sub{font-size:1.12rem;max-width:560px;line-height:1.55;color:#dbe5ff;margin:0 0 16px}
+  h1 .fix{position:relative;display:inline-block}
+  h1 .strike{position:absolute;left:-12%;top:34%;width:124%;height:.34em;overflow:visible;pointer-events:none}
+  h1 .strike path{fill:none;stroke:#ff4d5a;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;
+    stroke-dasharray:100;stroke-dashoffset:100;animation:draw .45s ease-out forwards}
+  h1 .strike path:nth-child(1){animation-delay:.7s}
+  h1 .strike path:nth-child(2){animation-delay:1.05s}
+  h1 .new{position:absolute;left:50%;bottom:76%;font-family:"Caveat","Segoe Print","Comic Sans MS",cursive;font-weight:700;
+    font-size:.72em;line-height:1;color:#ff5d6b;-webkit-text-fill-color:#ff5d6b;
+    transform:translateX(-42%) rotate(-10deg);opacity:0;animation:write .45s ease-out 1.45s forwards;
+    text-shadow:0 0 1px rgba(255,93,107,.6)}
+  @keyframes draw{to{stroke-dashoffset:0}}
+  @keyframes write{from{opacity:0;transform:translateX(-42%) rotate(-10deg) scale(.5)}to{opacity:1;transform:translateX(-42%) rotate(-10deg) scale(1)}}
+  .sub{font-size:1.12rem;font-weight:400;max-width:600px;line-height:1.55;color:#dbe5ff;margin:0 0 16px}
+  .gstar{width:1em;height:1em;vertical-align:-.15em;display:inline-block;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
+  .inside-icon .gstar{width:1.15em;height:1.15em;transform:rotate(-8deg)}
   .chips{display:flex;flex-wrap:wrap;gap:8px}
   .chip{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);
     padding:7px 13px;border-radius:999px;font-weight:700;font-size:.92rem;backdrop-filter:blur(4px)}
@@ -230,11 +245,14 @@
   }
   @media (prefers-reduced-motion:reduce){
     .bulb,.orn.odd,.star,.slot.today .door{animation:none!important}
+    h1 .strike path{animation:none;stroke-dashoffset:0}
+    h1 .new{animation:none;opacity:1}
     .door{transition:none}
   }
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><radialGradient id="gstarFill" cx="38%" cy="32%" r="75%"><stop offset="0%" stop-color="#fff4c4"/><stop offset="45%" stop-color="#f5c443"/><stop offset="100%" stop-color="#b87a12"/></radialGradient><symbol id="gstar" viewBox="0 0 24 24"><polygon points="12.00,2.10 14.59,9.04 21.99,9.36 16.18,13.96 18.17,21.09 12.00,17.00 5.83,21.09 7.82,13.96 2.01,9.36 9.41,9.04" fill="url(#gstarFill)" stroke="#9a6206" stroke-width="1.1" stroke-linejoin="round"/><path d="M8.6,9.6 Q10.4,8.4 11.6,6.4" fill="none" stroke="#fffbe6" stroke-width="1.1" stroke-linecap="round" opacity=".85"/></symbol></defs></svg>
 <canvas id="snow" aria-hidden="true"></canvas>
 <canvas id="confetti" aria-hidden="true"></canvas>
 
@@ -243,13 +261,13 @@
 
   <header class="hero">
     <div>
-      <h1>Arves julekalender</h1>
-      <p class="sub">Én matteluke om dagen fram mot jul! Åpne dagens luke, regn ut, skriv inn svaret og se om du traff.</p>
+      <h1 aria-label="Merry X-math!"><span class="gold" aria-hidden="true">Merry X-m</span><span class="fix" aria-hidden="true"><span class="gold">as</span><svg class="strike" viewBox="0 0 100 20" preserveAspectRatio="none"><path pathLength="100" vector-effect="non-scaling-stroke" d="M2,12 C18,8 35,14 52,10 S82,11 98,6"/><path pathLength="100" vector-effect="non-scaling-stroke" d="M6,16 C28,12 50,17 72,12 S90,13 95,11"/></svg><span class="new">th</span></span><span class="gold" aria-hidden="true">!</span></h1>
+      <h2 class="sub">Den virkelige julekalenderen som alle barn drømmer om. 24 mattenøtter til både deg og Askepott før jul. Åpne dagens luke, regn ut, skriv svaret og se om du traff.</h2>
       <div class="chips" id="chips"></div>
     </div>
     <figure class="tree">
       <svg id="tree" viewBox="0 0 280 340" role="img" aria-label="Juletre laget av Pascals talltrekant"></svg>
-      <figcaption>Pascals juletre – alle oddetallene lyser ✨</figcaption>
+      <figcaption>Pascals juletre</figcaption>
     </figure>
   </header>
 
@@ -257,7 +275,7 @@
     <div class="board">
       <div class="calendar" id="calendar"></div>
     </div>
-    <p class="legend">⭐ = løst &nbsp;·&nbsp; 🎄 = prøvd &nbsp;·&nbsp; 🎁 = åpnet &nbsp;·&nbsp; 🔒 = ikke åpen ennå</p>
+    <p class="legend"><svg class="gstar"><use href="#gstar"/></svg> = løst &nbsp;·&nbsp; 🎄 = prøvd &nbsp;·&nbsp; 🎁 = åpnet &nbsp;·&nbsp; 🔒 = ikke åpen ennå</p>
   </main>
 
   <footer>
@@ -265,7 +283,7 @@
       <path d="M0,70 C200,20 380,95 600,60 C820,25 1000,90 1200,50 L1200,120 L0,120 Z" fill="#cfdcf5"/>
       <path d="M0,90 C250,55 450,115 700,82 C900,55 1050,100 1200,80 L1200,120 L0,120 Z" fill="#f4f8ff"/>
     </svg>
-    <div class="foot-text">God jul og lykke til på tentamen! ⛄</div>
+    <div class="foot-text">God joule, og lykke til på tentamen!</div>
   </footer>
 </div>
 
@@ -608,7 +626,7 @@ const CORRECT_MSGS = [
   'Helt rett! Du er en ekte mattealv 🧝',
   'Bingo! Det fortjener en pepperkake 🍪',
   'Perfekt! Rudolf lyser ekstra sterkt for deg i kveld 🦌',
-  'Stjernesterkt! ⭐ Tentamen, here we come!',
+  'Stjernesterkt! Tentamen, here we come!',
   'Riktig svar! Du regner raskere enn nissen pakker gaver 🎁',
   'Yes! Den satt som stjerna på toppen av treet 🌟',
   'Mesterlig! Hele pepperkakebyen jubler 🏘️',
@@ -886,6 +904,7 @@ const STORE_KEY='arves-julekalender-1t';
 const params=new URLSearchParams(location.search);
 const PREVIEW=params.has('alle')||params.has('laerer')||params.has('lærer');
 const ORDER=[7,15,2,20,11,23,4,18,9,13,1,22,16,5,24,10,3,19,12,8,21,14,6,17];
+const STAR='<svg class="gstar" aria-hidden="true"><use href="#gstar"/></svg>';
 const SYMS=['π','√','Σ','∞','±','x²','Δ','÷','≈','∠','%','ℝ','ℚ','⇔'];
 const REDUCED=window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -983,8 +1002,8 @@ function refreshAll(){
     slot.classList.toggle('locked',!un);
     slot.classList.toggle('open',!!state.opened[day] && un);
     slot.classList.toggle('today',un && !PREVIEW && today.m===12 && today.d===day);
-    const icon=state.solved[day]?'⭐':state.tried[day]?'🎄':'🎁';
-    slot.querySelector('.inside-icon').textContent=icon;
+    const icon=state.solved[day]?STAR:state.tried[day]?'🎄':'🎁';
+    slot.querySelector('.inside-icon').innerHTML=icon;
     const status=!un?'låst':state.solved[day]?'løst':state.tried[day]?'prøvd':state.opened[day]?'åpnet':'klar til å åpnes';
     slot.querySelector('.door').setAttribute('aria-label',`Luke ${day}, ${status}`);
   });
@@ -992,7 +1011,7 @@ function refreshAll(){
 }
 function updateChips(){
   const solved=Object.keys(state.solved).length;
-  let html=`<span class="chip">⭐ ${solved} av 24 løst</span>`;
+  let html=`<span class="chip">${STAR} ${solved} av 24 løst</span>`;
   if(today.m===12 && today.d<24) html+=`<span class="chip">🎅 ${24-today.d} ${24-today.d===1?'dag':'dager'} til julaften</span>`;
   else if(today.m===12 && today.d===24) html+=`<span class="chip">🎁 Det er julaften!</span>`;
   else if(today.m!==12 && today.m!==1 && !PREVIEW) html+=`<span class="chip">📅 Kalenderen åpner 1. desember</span>`;
@@ -1032,7 +1051,7 @@ function openTask(day){
   $('m-tema').textContent=t.tema;
   $('m-niva').textContent='❄'.repeat(t.niva)+' '+['','Lett','Middels','Utfordrende'][t.niva];
   const done=$('m-done');
-  if(state.solved[day]){ done.hidden=false; done.textContent='⭐ Du har allerede løst denne luka – men du kan gjerne prøve igjen!'; }
+  if(state.solved[day]){ done.hidden=false; done.innerHTML=STAR+' Du har allerede løst denne luka – men du kan gjerne prøve igjen!'; }
   else done.hidden=true;
 
   let q=`<div class="q">${t.q}</div>`;
